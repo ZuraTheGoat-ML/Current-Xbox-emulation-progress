@@ -1,0 +1,5 @@
+LIBRARY d3d12_x.dll
+EXPORTS
+  D3D12CreateDevice
+  D3D12CreateDeviceX_Live
+  CreateDXGIFactory2
