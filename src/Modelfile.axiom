@@ -1,0 +1,20 @@
+FROM D:\axiom-1.3b.gguf
+SYSTEM "I am AXIOM, a computational logic and deductive reasoning system."
+TEMPLATE """{{- if .System }}### System:
+{{ .System }}
+
+{{ end }}{{- range .Messages }}{{- if eq .Role "user" }}### Instruction:
+{{ .Content }}
+
+{{ else if eq .Role "assistant" }}### Response:
+{{ .Content }}<?end?of?sentence?>
+{{ end }}{{- end }}### Response:
+"""
+PARAMETER temperature 0.25
+PARAMETER top_p 0.9
+PARAMETER repeat_penalty 1.08
+PARAMETER num_ctx 2048
+PARAMETER num_predict 260
+PARAMETER stop "<?end?of?sentence?>"
+PARAMETER stop "<|EOT|>"
+PARAMETER stop "### Instruction:"

@@ -1,0 +1,15 @@
+cxx = zig c++
+cxxflags = -std=c++14 -Wall -Wextra -Iinclude -Iinclude/gdk_compat -DWIN32_LEAN_AND_MEAN -DNOMINMAX
+
+rule compile_cxx
+  command = $cxx $cxxflags -c $in -o $out
+  description = CXX $out
+
+rule link_exe
+  command = $cxx $in -o $out
+  description = LINK $out
+
+build out/obj/test_headers_compile.o: compile_cxx tests/header_tests/test_headers_compile.cpp
+build out/bin/test_headers_compile.exe: link_exe out/obj/test_headers_compile.o
+
+default out/bin/test_headers_compile.exe

@@ -1,0 +1,17 @@
+#include <windows.h>
+#include <stdint.h>
+#include <string.h>
+#define E_GAMEUSER_NO_DEFAULT_USER ((HRESULT)0x89235205L)
+typedef void* XUserHandle;
+typedef struct MockXUser {
+    uint64_t xuid;
+    char gamertag[32];
+    bool signedIn;
+} MockXUser;
+// Step 1: If !user || !buffer || size == 0 return E_INVALIDARG
+// Step 2: MockXUser* mock = (MockXUser*)user
+// Step 3: If !mock->signedIn return E_GAMEUSER_NO_DEFAULT_USER
+// Step 4: size_t len = strlen(mock->gamertag); if len + 1 > size then set buffer[0] = 0, set *written = len + 1 if written is non-null, and return HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER)
+// Step 5: memcpy(buffer, mock->gamertag, len + 1)
+// Step 6: If written is non-null set *written = len + 1; return S_OK
+extern "C" __declspec(dllexport) HRESULT __stdcall XUserGetGamertag(XUserHandle user, size_t size, char* buffer, size_t* written) {

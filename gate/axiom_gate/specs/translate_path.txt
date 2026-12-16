@@ -1,0 +1,15 @@
+#include <windows.h>
+#include <stdint.h>
+#include <string.h>
+#include <stdio.h>
+typedef struct VirtualMountMap {
+    char xboxPrefix[8];       // e.g. "G:\"
+    char pcRootDir[MAX_PATH]; // e.g. "D:\XboxGameRoot\"
+} VirtualMountMap;
+// Step 1: If !map || !xboxPath || !outPcPath || outSize == 0 return FALSE
+// Step 2: size_t prefixLen = strlen(map->xboxPrefix); if prefixLen == 0 return FALSE
+// Step 3: If _strnicmp(xboxPath, map->xboxPrefix, prefixLen) != 0 return FALSE
+// Step 4: int n = snprintf(outPcPath, outSize, "%s%s", map->pcRootDir, xboxPath + prefixLen)
+// Step 5: If n < 0 || (size_t)n >= outSize then set outPcPath[0] = 0 and return FALSE
+// Step 6: Loop over outPcPath and replace every '/' with '\\'; return TRUE
+extern "C" __declspec(dllexport) BOOL __stdcall TranslateXboxGamePathToPC(const VirtualMountMap* map, const char* xboxPath, char* outPcPath, size_t outSize) {

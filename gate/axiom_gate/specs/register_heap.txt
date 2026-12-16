@@ -1,0 +1,20 @@
+#include <windows.h>
+#include <stdint.h>
+#define MAX_MAPPED_HEAPS 256
+typedef uint64_t D3D12_GPU_VIRTUAL_ADDRESS;
+typedef struct HeapMapping {
+    D3D12_GPU_VIRTUAL_ADDRESS xboxBaseAddr;
+    size_t sizeBytes;
+    void* pcD3D12Heap;
+    bool active;
+} HeapMapping;
+typedef struct WrappedD3D12Device {
+    void* realPcDevice;
+    HeapMapping heapTable[MAX_MAPPED_HEAPS];
+} WrappedD3D12Device;
+// Step 1: If !dev || !pcHeap || sizeBytes == 0 return E_INVALIDARG
+// Step 2: If baseAddr + sizeBytes < baseAddr (uint64 overflow) return E_INVALIDARG
+// Step 3: Loop i over active entries; if baseAddr < m->xboxBaseAddr + m->sizeBytes && m->xboxBaseAddr < baseAddr + sizeBytes (ranges overlap) return HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS)
+// Step 4: Loop i from 0 to MAX_MAPPED_HEAPS-1; at the first !active slot set xboxBaseAddr, sizeBytes, pcD3D12Heap, then set active = true LAST, and return S_OK
+// Step 5: If no free slot was found return E_OUTOFMEMORY
+extern "C" __declspec(dllexport) HRESULT __stdcall D3D12X_RegisterPhysicalHeap(WrappedD3D12Device* dev, D3D12_GPU_VIRTUAL_ADDRESS baseAddr, size_t sizeBytes, void* pcHeap) {
