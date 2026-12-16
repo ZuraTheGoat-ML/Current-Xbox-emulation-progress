@@ -1,0 +1,8 @@
+LIBRARY xgameruntime.dll
+EXPORTS
+  XGameRuntimeInitialize
+  XGameRuntimeUninitialize
+  DStorageGetFactory
+  XUserAddUserWithUiAsync
+  XStoreShowAssociatedProductsUIAsync
+  XNetworkingGetConnectivityHint

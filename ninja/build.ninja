@@ -1,15 +1,136 @@
 cxx = zig c++
-cxxflags = -std=c++14 -Wall -Wextra -Iinclude -Iinclude/gdk_compat -DWIN32_LEAN_AND_MEAN -DNOMINMAX
+ar  = zig ar
+cxxflags = -std=c++14 -DAXIOM_GDK_EXPORTS -Wall -Wextra -Iinclude -Iinclude/gdk_compat -DWIN32_LEAN_AND_MEAN -DNOMINMAX
+ldflags  = -luuid -ldxgi -ld3d12 -luser32 -lgdi32
 
 rule compile_cxx
   command = $cxx $cxxflags -c $in -o $out
   description = CXX $out
 
+rule archive_lib
+  command = $ar rcs $out $in
+  description = AR $out
+
+rule gen_implib
+  command = zig dlltool -d $in -l $out -m i386:x86-64
+  description = IMPLIB $out
+
 rule link_exe
-  command = $cxx $in -o $out
+  command = $cxx $in $ldflags -o $out
   description = LINK $out
+
+rule link_dll
+  command = $cxx -shared $in $ldflags -o $out
+  description = DLL $out
+
+build out/obj/gdk_bridge.o: compile_cxx bridge/gdk_bridge.cpp
+build out/obj/dxil_sanitizer.o: compile_cxx bridge/dxil_sanitizer.cpp
+build out/obj/xbox_memory.o: compile_cxx bridge/xbox_memory.cpp
+build out/obj/xasync_gamesave.o: compile_cxx bridge/xasync_gamesave.cpp
+build out/obj/xg_rdna_tiling.o: compile_cxx bridge/xg_rdna_tiling.cpp
+build out/obj/xpackage_mount.o: compile_cxx bridge/xpackage_mount.cpp
+build out/obj/dstorage_x.o: compile_cxx bridge/dstorage_x.cpp
+build out/obj/xaudio2_x.o: compile_cxx bridge/xaudio2_x.cpp
+build out/obj/xbox_vfs.o: compile_cxx bridge/xbox_vfs.cpp
+build out/obj/winrt_x.o: compile_cxx bridge/winrt_x.cpp
+build out/obj/xtaskqueue_pool.o: compile_cxx bridge/xtaskqueue_pool.cpp
+build out/obj/xsystem_xmem.o: compile_cxx bridge/xsystem_xmem.cpp
+build out/lib/libaxiom_gdk_bridge.a: archive_lib out/obj/gdk_bridge.o out/obj/dxil_sanitizer.o out/obj/xbox_memory.o out/obj/xasync_gamesave.o out/obj/xg_rdna_tiling.o out/obj/xpackage_mount.o out/obj/dstorage_x.o out/obj/xaudio2_x.o out/obj/xbox_vfs.o out/obj/winrt_x.o out/obj/xtaskqueue_pool.o out/obj/xsystem_xmem.o
 
 build out/obj/test_headers_compile.o: compile_cxx tests/header_tests/test_headers_compile.cpp
 build out/bin/test_headers_compile.exe: link_exe out/obj/test_headers_compile.o
 
-default out/bin/test_headers_compile.exe
+build out/obj/test_gameinput_header.o: compile_cxx tests/header_tests/test_gameinput_header.cpp
+build out/bin/test_gameinput_header.exe: link_exe out/obj/test_gameinput_header.o
+
+build out/obj/test_bridge_integration.o: compile_cxx tests/integration/test_bridge_integration.cpp
+build out/bin/test_bridge_integration.exe: link_exe out/obj/test_bridge_integration.o out/lib/libaxiom_gdk_bridge.a
+
+build out/obj/test_frame_pacing.o: compile_cxx tests/integration/test_frame_pacing.cpp
+build out/bin/test_frame_pacing.exe: link_exe out/obj/test_frame_pacing.o out/lib/libaxiom_gdk_bridge.a
+
+build out/obj/test_simple_triangle_compat.o: compile_cxx tests/integration/test_simple_triangle_compat.cpp
+build out/bin/test_simple_triangle_compat.exe: link_exe out/obj/test_simple_triangle_compat.o out/lib/libaxiom_gdk_bridge.a
+
+build out/obj/test_simple_texture_compat.o: compile_cxx tests/integration/test_simple_texture_compat.cpp
+build out/bin/test_simple_texture_compat.exe: link_exe out/obj/test_simple_texture_compat.o out/lib/libaxiom_gdk_bridge.a
+
+build out/obj/test_com_vtable_x.o: compile_cxx tests/integration/test_com_vtable_x.cpp
+build out/bin/test_com_vtable_x.exe: link_exe out/obj/test_com_vtable_x.o out/lib/libaxiom_gdk_bridge.a
+
+build out/obj/test_dxil_sm6_gate.o: compile_cxx tests/integration/test_dxil_sm6_gate.cpp
+build out/bin/test_dxil_sm6_gate.exe: link_exe out/obj/test_dxil_sm6_gate.o out/lib/libaxiom_gdk_bridge.a
+
+build out/obj/test_placed_resource_x.o: compile_cxx tests/integration/test_placed_resource_x.cpp
+build out/bin/test_placed_resource_x.exe: link_exe out/obj/test_placed_resource_x.o out/lib/libaxiom_gdk_bridge.a
+
+build out/obj/test_xasync_gamesave.o: compile_cxx tests/integration/test_xasync_gamesave.cpp
+build out/bin/test_xasync_gamesave.exe: link_exe out/obj/test_xasync_gamesave.o out/lib/libaxiom_gdk_bridge.a
+
+build out/obj/test_mini_aaa_loop.o: compile_cxx tests/integration/test_mini_aaa_loop.cpp
+build out/bin/test_mini_aaa_loop.exe: link_exe out/obj/test_mini_aaa_loop.o out/lib/libaxiom_gdk_bridge.a
+
+build out/obj/test_rdna_tiling_dcc.o: compile_cxx tests/integration/test_rdna_tiling_dcc.cpp
+build out/bin/test_rdna_tiling_dcc.exe: link_exe out/obj/test_rdna_tiling_dcc.o out/lib/libaxiom_gdk_bridge.a
+
+build out/obj/test_xpackage_mount.o: compile_cxx tests/integration/test_xpackage_mount.cpp
+build out/bin/test_xpackage_mount.exe: link_exe out/obj/test_xpackage_mount.o out/lib/libaxiom_gdk_bridge.a
+
+build out/obj/test_dstorage_x.o: compile_cxx tests/integration/test_dstorage_x.cpp
+build out/bin/test_dstorage_x.exe: link_exe out/obj/test_dstorage_x.o out/lib/libaxiom_gdk_bridge.a
+
+build out/obj/dll_exports.o: compile_cxx bridge/dll_exports.cpp
+build out/obj/auto_harvested_stubs.o: compile_cxx bridge/auto_harvested_stubs.cpp
+build out/bin/axiom_gdk_runtime.dll: link_dll bridge/axiom_gdk_runtime.def out/obj/dll_exports.o out/obj/auto_harvested_stubs.o out/lib/libaxiom_gdk_bridge.a
+build out/obj/test_dll_exports_abi.o: compile_cxx tests/integration/test_dll_exports_abi.cpp
+build out/bin/test_dll_exports_abi.exe: link_exe out/obj/test_dll_exports_abi.o
+
+build out/lib/libxgameruntime_retail.a: gen_implib bridge/xgameruntime_retail.def
+build out/lib/libd3d12_x_retail.a: gen_implib bridge/d3d12_x_retail.def
+build out/obj/mock_xbox_retail_title.o: compile_cxx tests/integration/mock_xbox_retail_title.cpp
+build out/bin/mock_xbox_retail_title.exe: link_exe out/obj/mock_xbox_retail_title.o out/lib/libxgameruntime_retail.a out/lib/libd3d12_x_retail.a
+build out/obj/test_iat_boot_sim.o: compile_cxx tests/integration/test_iat_boot_sim.cpp
+build out/bin/test_iat_boot_sim.exe: link_exe out/obj/test_iat_boot_sim.o
+
+build out/obj/axiom_run.o: compile_cxx bridge/axiom_run.cpp
+build out/obj/pkg_resolver.o: compile_cxx bridge/pkg_resolver.cpp
+build out/bin/axiom_run.exe: link_exe out/obj/axiom_run.o out/obj/pkg_resolver.o
+
+build out/lib/libxgameruntime_aaaa.a: gen_implib bridge/xgameruntime_aaaa.def
+build out/obj/mock_aaaa_retail_title.o: compile_cxx tests/integration/mock_aaaa_retail_title.cpp
+build out/bin/mock_aaaa_retail_title.exe: link_exe out/obj/mock_aaaa_retail_title.o out/lib/libxgameruntime_aaaa.a out/lib/libd3d12_x_retail.a
+
+build out/obj/test_xbox_vfs_gate.o: compile_cxx tests/integration/test_xbox_vfs_gate.cpp
+build out/bin/test_xbox_vfs_gate.exe: link_exe out/obj/test_xbox_vfs_gate.o out/lib/libaxiom_gdk_bridge.a
+
+build out/obj/test_xtaskqueue_mt.o: compile_cxx tests/integration/test_xtaskqueue_mt.cpp
+build out/bin/test_xtaskqueue_mt.exe: link_exe out/obj/test_xtaskqueue_mt.o out/lib/libaxiom_gdk_bridge.a
+
+build out/obj/test_xsystem_xmem.o: compile_cxx tests/integration/test_xsystem_xmem.cpp
+build out/bin/test_xsystem_xmem.exe: link_exe out/obj/test_xsystem_xmem.o out/lib/libaxiom_gdk_bridge.a
+
+default out/bin/test_xsystem_xmem.exe out/bin/test_xtaskqueue_mt.exe out/bin/test_xbox_vfs_gate.exe out/bin/mock_aaaa_retail_title.exe out/bin/axiom_run.exe out/bin/mock_xbox_retail_title.exe out/bin/test_iat_boot_sim.exe out/bin/axiom_gdk_runtime.dll out/bin/test_dll_exports_abi.exe out/bin/test_dstorage_x.exe out/bin/test_xpackage_mount.exe out/bin/test_rdna_tiling_dcc.exe out/bin/test_mini_aaa_loop.exe out/bin/test_xasync_gamesave.exe out/bin/test_placed_resource_x.exe out/bin/test_dxil_sm6_gate.exe out/bin/test_com_vtable_x.exe out/bin/test_simple_texture_compat.exe out/bin/test_simple_triangle_compat.exe out/bin/test_headers_compile.exe out/bin/test_gameinput_header.exe out/bin/test_bridge_integration.exe out/bin/test_frame_pacing.exe
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,4 @@
+LIBRARY axiom_gdk_runtime.dll
+EXPORTS
+  D3D12CreateDevice
+  D3D12SerializeRootSignature=Axiom_ForwardSerializeRootSignature
